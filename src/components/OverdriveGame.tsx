@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSfx } from '../audio/soundEngine';
+import { startFixedLoop } from '../utils/fixedLoop';
 
 interface Note {
   l: number;
@@ -113,63 +114,67 @@ export function OverdriveGame({ active, autoBot, bonusTrigger, onBoom }: Overdri
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let rafId = 0;
     let lastHudTick = 0;
 
-    const loop = () => {
-      const st = stateRef.current;
-      st.tick++;
-      if (st.tick % 26 === 0) {
-        st.notes.push({ l: Math.floor(Math.random() * 4), y: -20, h: false });
-      }
-
-      ctx.fillStyle = '#07090f';
-      ctx.fillRect(0, 0, 760, 340);
-
-      for (let i = 0; i < 4; i++) {
-        const lx = 140 + i * 120;
-        ctx.fillStyle = 'rgba(30,41,59,0.6)';
-        ctx.fillRect(lx, 0, 100, 340);
-        ctx.strokeStyle = COLORS[i];
-        ctx.lineWidth = 3;
-        ctx.strokeRect(lx + 5, 265, 90, 42);
-        ctx.fillStyle = '#fff';
-        ctx.font = '18px Arial Black';
-        ctx.textAlign = 'center';
-        ctx.fillText(LANES[i], lx + 50, 293);
-      }
-
-      for (let i = st.notes.length - 1; i >= 0; i--) {
-        const n = st.notes[i];
-        if (n.h) {
-          st.notes.splice(i, 1);
-          continue;
+    return startFixedLoop(
+      () => {
+        // 120 Hz simulation tick
+        const st = stateRef.current;
+        st.tick++;
+        if (st.tick % 52 === 0) {
+          st.notes.push({ l: Math.floor(Math.random() * 4), y: -20, h: false });
         }
-        n.y += 4.6;
-        if (autoBotRef.current && Math.abs(n.y - 285) < 10) {
-          hitLane(n.l);
-          continue;
+
+        for (let i = st.notes.length - 1; i >= 0; i--) {
+          const n = st.notes[i];
+          if (n.h) {
+            st.notes.splice(i, 1);
+            continue;
+          }
+          n.y += 2.3;
+          if (autoBotRef.current && Math.abs(n.y - 285) < 10) {
+            hitLane(n.l);
+            continue;
+          }
+          if (n.y > 345) {
+            n.h = true;
+            st.combo = 0;
+            st.notes.splice(i, 1);
+          }
         }
-        if (n.y > 345) {
-          n.h = true;
-          st.combo = 0;
-          st.notes.splice(i, 1);
-          continue;
+      },
+      () => {
+        // Locked 60 FPS render
+        const st = stateRef.current;
+        ctx.fillStyle = '#07090f';
+        ctx.fillRect(0, 0, 760, 340);
+
+        for (let i = 0; i < 4; i++) {
+          const lx = 140 + i * 120;
+          ctx.fillStyle = 'rgba(30,41,59,0.6)';
+          ctx.fillRect(lx, 0, 100, 340);
+          ctx.strokeStyle = COLORS[i];
+          ctx.lineWidth = 3;
+          ctx.strokeRect(lx + 5, 265, 90, 42);
+          ctx.fillStyle = '#fff';
+          ctx.font = '18px Arial Black';
+          ctx.textAlign = 'center';
+          ctx.fillText(LANES[i], lx + 50, 293);
         }
-        ctx.fillStyle = COLORS[n.l];
-        ctx.fillRect(150 + n.l * 120, n.y - 14, 80, 28);
+
+        for (let i = 0; i < st.notes.length; i++) {
+          const n = st.notes[i];
+          if (n.h) continue;
+          ctx.fillStyle = COLORS[n.l];
+          ctx.fillRect(150 + n.l * 120, n.y - 14, 80, 28);
+        }
+
+        if (st.tick - lastHudTick >= 6) {
+          lastHudTick = st.tick;
+          setHud({ score: st.score, combo: st.combo, charge: st.charge });
+        }
       }
-
-      if (st.tick - lastHudTick >= 3) {
-        lastHudTick = st.tick;
-        setHud({ score: st.score, combo: st.combo, charge: st.charge });
-      }
-
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
+    );
   }, [active]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {

@@ -77,12 +77,12 @@ export function App() {
   const [gillaListenerSpeed, setGillaListenerSpeed] = useState(1.3);
   const [gillaExplodeTrigger, setGillaExplodeTrigger] = useState(0);
 
-  const boom = useCallback((x: number, y: number) => {
-    fxRef.current?.boom(x, y);
+  const boom = useCallback((x: number, y: number, big = false) => {
+    fxRef.current?.boom(x, y, big);
   }, []);
 
   const boomCenter = useCallback(() => {
-    fxRef.current?.boom(window.innerWidth / 2, window.innerHeight / 2);
+    fxRef.current?.boom(window.innerWidth / 2, window.innerHeight / 2, false);
   }, []);
 
   const switchTab = useCallback((next: TabId) => {
@@ -418,8 +418,12 @@ export function App() {
       run: () => {
         for (let i = 0; i < 6; i++) {
           window.setTimeout(() => {
-            boom(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.6);
-          }, i * 250);
+            boom(
+              window.innerWidth * (0.12 + Math.random() * 0.76),
+              window.innerHeight * (0.16 + Math.random() * 0.44),
+              true
+            );
+          }, i * 320);
         }
         logAdmin('Запущен залп из 6 салютов!');
       },
@@ -461,8 +465,10 @@ export function App() {
       <FxCanvas ref={fxRef} snowCount={snowCount} snowSpeed={snowSpeed} />
 
       <div className="garland">
-        {Array.from({ length: 12 }).map((_, idx) => (
-          <div className="bulb" key={idx} />
+        {Array.from({ length: 16 }).map((_, idx) => (
+          <div className="bulb-wrap" key={idx}>
+            <div className="bulb" />
+          </div>
         ))}
       </div>
 
@@ -522,16 +528,25 @@ export function App() {
           <section className="card">
             <div className="ny-banner">
               <div>
-                <div style={{ fontSize: '18px', color: '#facc15' }}>
-                  🥂 С НОВЫМ 2027 ГОДОМ, БРО!
-                </div>
-                <div className="arial" style={{ fontSize: '12px', color: '#f8fafc' }}>
-                  Ивент-обнова: вышла игра <b>Tweenslop Overdrive</b>, 18 персов и салют!
+                <div className="ny-year-badge">🎄 ИВЕНТ-ОБНОВА 2027</div>
+                <div className="ny-title">🥂 С НОВЫМ 2027 ГОДОМ, БРО!</div>
+                <div className="arial" style={{ fontSize: '13px', color: '#f1f5f9' }}>
+                  Вышла игра <b>Tweenslop Overdrive</b>, 18 персов и реалистичный салют!
                 </div>
               </div>
               <button
                 className="btn btn-y"
-                onClick={() => boom(window.innerWidth / 2, window.innerHeight / 3)}
+                onClick={() => {
+                  boom(window.innerWidth * 0.5, window.innerHeight * 0.3, true);
+                  window.setTimeout(
+                    () => boom(window.innerWidth * 0.28, window.innerHeight * 0.26, false),
+                    240
+                  );
+                  window.setTimeout(
+                    () => boom(window.innerWidth * 0.72, window.innerHeight * 0.28, false),
+                    420
+                  );
+                }}
               >
                 🎆 Залп салюта 2027!
               </button>

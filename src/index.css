@@ -298,15 +298,97 @@ nav {
 
 .pbar {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(125deg, rgba(2, 6, 23, 0.88), rgba(30, 27, 75, 0.78));
+  border: 2px solid rgba(244, 63, 94, 0.78);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow:
+    0 10px 26px rgba(244, 63, 94, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.pbar-top {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(90deg, rgba(2, 6, 23, 0.8), rgba(30, 27, 75, 0.72));
-  border: 2px solid rgba(244, 63, 94, 0.75);
-  border-radius: 16px;
-  padding: 14px 16px;
   gap: 12px;
   flex-wrap: wrap;
-  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.16);
+}
+
+.pbar-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pbar-seek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pbar-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  min-width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pbar-range {
+  flex: 1;
+  accent-color: #f43f5e;
+  cursor: pointer;
+  height: 6px;
+}
+
+.pbar-vol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.pbar-vol-range {
+  width: 72px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.track-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+}
+
+.track-chip {
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.track-chip:hover {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.track-chip.active {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.35), rgba(168, 85, 247, 0.35));
+  border-color: #fb7185;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
 }
 
 .bell-pill {

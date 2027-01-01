@@ -31,6 +31,14 @@ function getNoiseBuffer(c: AudioContext): AudioBuffer {
   return buffer;
 }
 
+export function unlockAudio() {
+  try {
+    getCtx();
+  } catch {
+    // Ignore audio errors when autoplay is blocked
+  }
+}
+
 export function stopSynth() {
   if (synthTimer !== null) {
     window.clearInterval(synthTimer);

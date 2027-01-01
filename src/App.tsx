@@ -8,6 +8,7 @@ import {
   playSfx,
   playTrackSynth,
   stopSynth,
+  unlockAudio,
 } from './audio/soundEngine';
 import { FxCanvas, type FxCanvasHandle } from './components/FxCanvas';
 import { OverdriveGame } from './components/OverdriveGame';
@@ -44,7 +45,10 @@ export function App() {
   // Audio player state
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [playerStatus, setPlayerStatus] = useState('1.mp3..4.mp3 или встроенный 8-бит синт');
+  const [playerStatus, setPlayerStatus] = useState('Готово: 4 оригинальных трека MP3 или 8-бит синт');
+  const [trackTime, setTrackTime] = useState(0);
+  const [trackDuration, setTrackDuration] = useState(0);
+  const [volume, setVolume] = useState(0.85);
 
   // Quiz state
   const [quizList, setQuizList] = useState<TweenslopCharacter[]>(() => shuffle(CHARACTERS));
@@ -97,16 +101,24 @@ export function App() {
     setIsPlaying(false);
   }, []);
 
-  const startSynth = useCallback((idx: number) => {
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
+    }
+  }, [volume]);
+
+  const startSynth = useCallback((idx: number, statusText = 'Играет встроенный 8-бит синт') => {
+    unlockAudio();
     stopSynth();
     audioRef.current?.pause();
     playTrackSynth(PLAYLIST[idx]);
-    setPlayerStatus('Играет встроенный синт');
+    setPlayerStatus(statusText);
     setIsPlaying(true);
   }, []);
 
   const loadAndPlayTrack = useCallback(
     (idx: number) => {
+      unlockAudio();
       stopSynth();
       const aud = audioRef.current;
       const track = PLAYLIST[idx];
@@ -116,18 +128,27 @@ export function App() {
       }
       aud.pause();
       aud.src = track.f;
+      aud.volume = volume;
+      aud.currentTime = 0;
+      setTrackTime(0);
+      setPlayerStatus('Загрузка трека...');
       aud
         .play()
         .then(() => {
-          setPlayerStatus('MP3: ' + track.f);
+          setPlayerStatus('Играет оригинал (MP3)');
           setIsPlaying(true);
         })
         .catch(() => {
-          startSynth(idx);
+          startSynth(idx, 'Ошибка аудио — включён встроенный синт');
         });
     },
-    [startSynth]
+    [startSynth, volume]
   );
+
+  const selectTrack = (idx: number) => {
+    setTrackIndex(idx);
+    loadAndPlayTrack(idx);
+  };
 
   const togglePlay = () => {
     const aud = audioRef.current;
@@ -521,7 +542,18 @@ export function App() {
         </nav>
       </header>
 
-      <audio ref={audioRef} onEnded={nextTrack} />
+      <audio
+        ref={audioRef}
+        preload="metadata"
+        onEnded={nextTrack}
+        onTimeUpdate={(e) => setTrackTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setTrackDuration(e.currentTarget.duration || 0)}
+        onError={() => {
+          if (!isSynthPlaying()) {
+            startSynth(trackIndex, 'Ошибка аудио — включён встроенный синт');
+          }
+        }}
+      />
 
       <main className="wrap">
         {tab === 'home' && (
@@ -556,25 +588,77 @@ export function App() {
               логотипу).
             </p>
             <div className="pbar">
-              <div>
-                <div style={{ fontSize: '13px', color: '#facc15' }}>🔊 {currentTrack.t}</div>
-                <div className="arial" style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  {playerStatus}
+              <div className="pbar-top">
+                <div>
+                  <div style={{ fontSize: '14px', color: '#fef08a', fontWeight: 800 }}>
+                    🔊 {currentTrack.t}
+                  </div>
+                  <div className="arial" style={{ fontSize: '12px', color: '#94a3b8' }}>
+                    {playerStatus}
+                  </div>
+                </div>
+                <div className="pbar-controls">
+                  <button className="btn" onClick={prevTrack}>
+                    ⏮
+                  </button>
+                  <button className="btn" onClick={togglePlay}>
+                    {isPlaying ? '⏸ Пауза' : '▶ Трек'}
+                  </button>
+                  <button className="btn btn-p" onClick={() => startSynth(trackIndex)}>
+                    🎹 Синт
+                  </button>
+                  <button className="btn" onClick={nextTrack}>
+                    ⏭
+                  </button>
+                  <label className="pbar-vol" title="Громкость">
+                    <span>{volume === 0 ? '🔇' : '🔉'}</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={volume}
+                      className="pbar-vol-range"
+                      onChange={(e) => setVolume(Number(e.target.value))}
+                    />
+                  </label>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '5px' }}>
-                <button className="btn" onClick={prevTrack}>
-                  ⏮
-                </button>
-                <button className="btn" onClick={togglePlay}>
-                  {isPlaying ? '⏸ Пауза' : '▶ MP3'}
-                </button>
-                <button className="btn btn-p" onClick={() => startSynth(trackIndex)}>
-                  🎹 Синт
-                </button>
-                <button className="btn" onClick={nextTrack}>
-                  ⏭
-                </button>
+
+              <div className="pbar-seek">
+                <span className="pbar-time">
+                  {Math.floor(trackTime / 60)}:{String(Math.floor(trackTime % 60)).padStart(2, '0')}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={trackDuration > 0 ? trackDuration : 1}
+                  step={0.1}
+                  value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
+                  className="pbar-range"
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    setTrackTime(next);
+                    if (audioRef.current) audioRef.current.currentTime = next;
+                  }}
+                />
+                <span className="pbar-time">
+                  {Math.floor(trackDuration / 60)}:
+                  {String(Math.floor(trackDuration % 60)).padStart(2, '0')}
+                </span>
+              </div>
+
+              <div className="track-list">
+                {PLAYLIST.map((tr, idx) => (
+                  <button
+                    key={tr.f}
+                    className={`track-chip ${idx === trackIndex ? 'active' : ''}`}
+                    onClick={() => selectTrack(idx)}
+                  >
+                    {idx === trackIndex && isPlaying ? '▶ ' : '🎵 '}
+                    {tr.short}
+                  </button>
+                ))}
               </div>
             </div>
           </section>

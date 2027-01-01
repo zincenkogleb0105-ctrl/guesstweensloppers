@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎆 DJ AKIM — 2027 NEW YEAR TWEENSLOP HUB</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e1b4b, #090d16 75%); color: #fff; min-height: 100vh; padding-bottom: 40px; overflow-x: hidden; transition: transform 0.4s; }
+  body.flipped { transform: rotate(180deg); }
+  body.rainbow { animation: rb 3s linear infinite; }
+  body.matrix { background: #000 !important; color: #22c55e !important; }
+  body.devgrid * { outline: 1px dashed rgba(56,189,248,0.45); }
+  @keyframes rb { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+  #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .garland { display: flex; justify-content: space-around; background: #090d16; padding: 4px 0; border-bottom: 1px solid #1e293b; }
+  .bulb { width: 10px; height: 10px; border-radius: 50%; animation: blink 1.2s infinite alternate; }
+  .bulb:nth-child(odd) { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
+  .bulb:nth-child(even) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0.6s; }
+  .bulb:nth-child(3n) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.3s; }
+  @keyframes blink { 0% { opacity: 0.3; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); } }
+  header { position: relative; z-index: 10; background: rgba(15,23,42,0.92); border-bottom: 3px solid #38bdf8; padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .logo { font-size: 20px; color: #facc15; text-shadow: 0 0 12px #f43f5e; cursor: pointer; user-select: none; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn { background: #1e3a8a; color: #fff; border: 2px solid #38bdf8; padding: 7px 10px; border-radius: 10px; cursor: pointer; font-size: 11px; }
+  .nav-btn.active { background: #0284c7; }
+  .wrap { position: relative; z-index: 5; max-width: 840px; margin: 20px auto; padding: 0 14px; }
+  .sec { display: none; }
+  .sec.active { display: block; }
+  .card { background: rgba(15,23,42,0.86); border: 2px solid #38bdf8; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+  .ny-banner { background: linear-gradient(90deg, #be123c, #7e22ce, #0369a1); border: 2px solid #facc15; border-radius: 14px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .pbar { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.55); border: 2px solid #f43f5e; border-radius: 14px; padding: 12px; gap: 10px; flex-wrap: wrap; }
+  .btn { background: #38bdf8; color: #082f49; border: none; padding: 9px 13px; border-radius: 10px; cursor: pointer; font-size: 12px; }
+  .btn-g { background: #22c55e; color: #052e16; }
+  .btn-r { background: #dc2626; color: #fff; border: 1px solid #fca5a5; text-align: left; font-size: 11px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .gcard { background: rgba(30,41,59,0.85); border: 2px solid #38bdf8; border-radius: 16px; padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .qbox { background: rgba(15,23,42,0.9); border: 3px solid #facc15; border-radius: 20px; padding: 22px; max-width: 430px; margin: 0 auto; text-align: center; }
+  .emj { font-size: 48px; background: rgba(0,0,0,0.55); padding: 14px; border-radius: 14px; margin: 12px 0; }
+  .opt { width: 100%; background: #1d4ed8; color: #fff; border: 2px solid #60a5fa; padding: 11px; font-size: 15px; border-radius: 11px; cursor: pointer; margin-bottom: 8px; }
+  .ava { width: 145px; height: 145px; border-radius: 50%; border: 4px solid #facc15; margin: 0 auto 10px; overflow: hidden; background: #1e1b4b; display: flex; align-items: center; justify-content: center; font-size: 50px; }
+  .ava svg { width: 100%; height: 100%; display: block; }
+  .hbar { width: 100%; height: 20px; background: #1e293b; border-radius: 10px; overflow: hidden; margin: 10px 0; border: 2px solid #475569; }
+  .hfill { height: 100%; width: 25%; background: linear-gradient(90deg, #22c55e, #facc15, #ef4444); transition: 0.15s; }
+  .chip { background: #334155; color: #fff; border: 2px solid #64748b; padding: 6px 11px; border-radius: 9px; cursor: pointer; font-size: 12px; }
+  .chip.active { background: #9333ea; border-color: #f0abfc; }
+  canvas.gamec { width: 100%; max-width: 760px; height: 340px; background: #07090f; border: 3px solid #38bdf8; border-radius: 14px; display: block; margin: 10px auto; cursor: pointer; }
+  .shake { animation: shk 0.35s; border-color: #ef4444 !important; }
+  @keyframes shk { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+<div class="garland">
+  <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+</div>
+<header>
+  <div class="logo" onclick="lClick()">🎆 DJ AKIM 2027</div>
+  <nav>
+    <button class="nav-btn active" id="n-home" onclick="tab('home')">🥂 2027</button>
+    <button class="nav-btn" id="n-games" onclick="tab('games')">🎮 Игры (4)</button>
+    <button class="nav-btn" id="n-quiz" onclick="tab('quiz')">🎭 Угадайка (18)</button>
+    <button class="nav-btn" id="n-fac" style="border-color:#facc15" onclick="tab('fac')">📈 Фабрика</button>
+    <button class="nav-btn" id="n-od" style="border-color:#f43f5e" onclick="tab('od')">🎛️ Overdrive</button>
+    <button class="nav-btn" id="n-gilla" style="display:none;border-color:#4ade80" onclick="tab('gilla')">🦍 GILLA</button>
+    <button class="nav-btn" style="background:#7f1d1d;border-color:#f87171" onclick="admAsk()">🔐 Админка</button>
+  </nav>
+</header>
+<div class="wrap">
+  <div id="t-home" class="sec active">
+    <div class="card">
+      <div class="ny-banner">
+        <div>
+          <div style="font-size:18px;color:#facc15;">🥂 С НОВЫМ 2027 ГОДОМ, БРО!</div>
+          <div style="font-family:Arial;font-size:12px;color:#f8fafc;">Ивент-обнова: вышла игра <b>Tweenslop Overdrive</b>, 18 персов и салют!</div>
+        </div>
+        <button class="btn" style="background:#facc15;color:#422006;" onclick="boom(innerWidth/2, innerHeight/3)">🎆 Залп салюта 2027!</button>
+      </div>
+      <p style="font-family:Arial;font-size:13px;color:#cbd5e1;margin-bottom:12px;">Все 4 игры открыты (GILLA возвращается в Админке по коду <b>4710</b> или 5 кликам по логотипу).</p>
+      <div class="pbar">
+        <audio id="aud"></audio>
+        <div>
+          <div id="ttitle" style="font-size:13px;color:#facc15;">🔊 1/4: Алла Эдуардовна твинслоп</div>
+          <div id="pstat" style="font-family:Arial;font-size:12px;color:#94a3b8;">1.mp3..4.mp3 или встроенный 8-бит синт</div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn" onclick="prevT()">⏮</button>
+          <button class="btn" id="bbtn" onclick="togT()">▶ MP3</button>
+          <button class="btn" style="background:#f43f5e;color:#fff;" onclick="synth()">🎹 Синт</button>
+          <button class="btn" onclick="nextT()">⏭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div id="t-games" class="sec">
+    <div class="grid">
+      <div class="gcard"><div style="font-size:38px;">🎅👀</div><h3>Угадайка (18)</h3><p style="font-family:Arial;font-size:12px;color:#cbd5e1;">18 твинслоперов + Санта Аким 2027!</p><button class="btn btn-g" onclick="tab('quiz')">▶ ИГРАТЬ</button></div>
+      <div class="gcard" style="border-color:#facc15;"><div style="font-size:38px;">📈💥</div><h3>Фабрика кривых</h3><p style="font-family:Arial;font-size:12px;color:#cbd5e1;">Рендери ключи и охлаждай GPU!</p><button class="btn" style="background:#facc15;" onclick="tab('fac')">▶ ЗАПУСТИТЬ</button></div>
+      <div class="gcard" style="border-color:#f43f5e;"><div style="font-size:38px;">🎛️🔥</div><h3>Tweenslop Overdrive</h3><p style="font-family:Arial;font-size:12px;color:#cbd5e1;">Ритм-аркада за пультом (A S D F)!</p><button class="btn" style="background:#f43f5e;color:#fff;" onclick="tab('od')">▶ ЗА ПУЛЬТ</button></div>
+      <div class="gcard" id="cgilla" style="display:none;border-color:#4ade80;"><div style="font-size:38px;">🦍🔔</div><h3>GILLA (Лёгкая)</h3><p style="font-family:Arial;font-size:12px;color:#cbd5e1;">A/D — бег, W/Клик — прыжок!</p><button class="btn" onclick="tab('gilla')">▶ ИГРАТЬ</button></div>
+    </div>
+  </div>
+ 
+  <div id="t-quiz" class="sec">
+    <div class="qbox" id="qbox">
+      <h3 style="color:#facc15;">🎄 Угадай твинслопера (2027)</h3>
+      <div style="font-size:13px;color:#38bdf8;margin-top:4px;">Счет: <span id="sc">0</span></div>
+      <div id="qscr"><div class="emj" id="emj">🎅🎧👑🔥</div><div id="opts"></div></div>
+      <div id="rscr" style="display:none;">
+        <div class="ava" id="ava"></div>
+        <h3 id="wname" style="color:#4ade80;font-size:17px;margin-bottom:10px;">ВЕРНО!</h3>
+        <button class="btn btn-g" id="nxt" onclick="nxtQ()">Дальше ➔</button>
+      </div>
+    </div>
+  </div>
+ 
+  <div id="t-fac" class="sec">
+    <div class="card" style="text-align:center;border-color:#facc15;">
+      <h2 style="color:#facc15;">📈 ФАБРИКА КРИВЫХ</h2>
+      <div style="display:flex;justify-content:space-around;margin:12px 0;background:rgba(0,0,0,0.45);padding:10px;border-radius:12px;">
+        <div>👁️ Просмотры: <span id="fv" style="color:#4ade80;">0</span></div>
+        <div>🎬 Эдитов: <span id="fe" style="color:#38bdf8;">0</span></div>
+        <div>🌡️ GPU: <span id="ft" style="color:#facc15;">25°C</span></div>
+      </div>
+      <div class="hbar"><div id="hf" class="hfill"></div></div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0;">
+        <button class="chip active" onclick="scurve(1,4,this)">Smooth x1</button>
+        <button class="chip" onclick="scurve(3,8,this)">Bounce x3</button>
+        <button class="chip" onclick="scurve(7,14,this)">Overshoot x7</button>
+        <button class="chip" onclick="scurve(15,22,this)">TwinSlop X x15</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-g" style="font-size:15px;padding:12px 20px;" onclick="rkey()">⚡ РЕНДЕР КЛЮЧА (Пробел)</button>
+        <button class="btn" style="font-size:14px;padding:12px 16px;" onclick="cgpu()">❄️ Кулер (-30°C)</button>
+      </div>
+      <div id="flog" style="font-family:Arial;font-size:13px;color:#f0abfc;margin-top:10px;">Жми Рендер ключа!</div>
+    </div>
+  </div>
+ 
+  <div id="t-od" class="sec">
+    <div class="card" style="text-align:center;border-color:#f43f5e;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="color:#f43f5e;">🎛️ TWEENSLOP OVERDRIVE</h3>
+        <div id="odhud" style="font-size:13px;color:#facc15;">Очки: 0 | Комбо: 0x | Overdrive: 0%</div>
+      </div>
+      <p style="font-family:Arial;font-size:12px;color:#cbd5e1;margin-top:4px;">Жми клавиши <b>A</b>, <b>S</b>, <b>D</b>, <b>F</b> (или кликай по колонкам), когда нота внизу! Накопи 100% и жми <b>Пробел</b>!</p>
+      <canvas id="odcan" class="gamec" width="760" height="340"></canvas>
+      <button class="btn" style="background:#f43f5e;color:#fff;" onclick="rOd()">↻ Новый сет</button>
+    </div>
+  </div>
+ 
+  <div id="t-gilla" class="sec">
+    <div class="card" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:#4ade80;">🦍 GILLA (A/D — бег, W/Клик — прыжок)</h3>
+        <div id="ghud" style="color:#facc15;">🔔 0 / 3</div>
+      </div>
+      <canvas id="gcan" class="gamec" width="760" height="340"></canvas>
+      <button class="btn btn-g" onclick="rGilla()">↻ Заново</button>
+    </div>
+  </div>
+ 
+  <div id="t-admin" class="sec">
+    <div class="card" style="border-color:#ef4444;">
+      <h3 style="color:#f87171;">🔐 АДМИН-ПАНЕЛЬ DJ AKIM 2027 (22 КОМАНДЫ)</h3>
+      <div id="alog" style="font-family:Arial;font-size:13px;color:#4ade80;margin:6px 0 12px;">Доступ по коду 4710 открыт!</div>
+      <div class="grid" id="agrid" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px;"></div>
+      <div class="grid" id="agal" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+<script>
+const NS = "http://w3.org";
+const svg = (c, b) => `<svg viewBox="0 0 200 200" xmlns="${NS}"><circle cx="100" cy="100" r="100" fill="${c}"/>${b}</svg>`;
+ 
+const santaAkimSVG = svg("#31102f", '<rect x="64" y="68" width="66" height="66" rx="22" fill="#a794e0"/><circle cx="96" cy="48" r="22" fill="#263d33"/><path d="M70 40 C70 10 124 10 124 40 Z" fill="#ef4444"/><rect x="68" y="34" width="58" height="11" rx="5" fill="#fff"/><circle cx="128" cy="36" r="7" fill="#fff"/><circle cx="92" cy="48" r="8" fill="#facc15"/><text x="100" y="176" text-anchor="middle" fill="#facc15" font-size="24" font-weight="bold">2027</text>');
+const kislinkaSVG = svg("#ecfccb", '<circle cx="100" cy="105" r="55" fill="#a3e635" stroke="#4d7c0f" stroke-width="4"/><circle cx="100" cy="105" r="44" fill="#fef08a"/><ellipse cx="84" cy="96" rx="7" ry="10" fill="#09090b"/><ellipse cx="116" cy="96" rx="7" ry="10" fill="#09090b"/><path d="M82 118 Q91 126 100 118 Q109 126 118 118" stroke="#09090b" stroke-width="4" fill="none"/>');
+const catSVG = svg("#cbd5e1", '<circle cx="100" cy="110" r="42" fill="#fff"/><path d="M62 95 C62 70 100 70 100 92 Z" fill="#18181b"/><path d="M100 92 C100 70 138 70 138 95 Z" fill="#f97316"/><circle cx="86" cy="105" r="7" fill="#18181b"/><circle cx="114" cy="105" r="7" fill="#18181b"/><polygon points="96,116 104,116 100,121" fill="#f472b6"/>');
+const glassSVG = svg("#fff", '<polygon points="56,34 144,34 132,168 68,168" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/><ellipse cx="83" cy="98" rx="17" ry="25" fill="#fff" stroke="#64748b" stroke-width="2"/><circle cx="86" cy="102" r="8" fill="#78350f"/><ellipse cx="118" cy="98" rx="17" ry="25" fill="#fff" stroke="#64748b" stroke-width="2"/><circle cx="115" cy="102" r="8" fill="#78350f"/>');
+const cabbageSVG = svg("#451a03", '<circle cx="100" cy="128" r="44" fill="#22c55e" stroke="#14532d" stroke-width="3"/><path d="M58 98 C55 58 125 55 140 94 Z" fill="#dc2626"/><rect x="54" y="90" width="88" height="16" rx="8" fill="#fff"/><circle cx="48" cy="110" r="11" fill="#fff"/>');
+const akimSVG = svg("#9c7c70", '<rect x="64" y="64" width="66" height="68" rx="22" fill="#a794e0"/><circle cx="96" cy="44" r="22" fill="#263d33"/><path d="M72 42 C72 18 120 18 120 42 Z" fill="#a794e0"/><circle cx="92" cy="44" r="8" fill="#38bdf8"/><circle cx="90" cy="42" r="2.5" fill="#fff"/>');
+const rookSVG = svg("#bae6fd", '<path d="M88 35 L104 35 L104 45 L118 45 L118 35 L134 35 L134 45 L146 45 L144 165 L78 165 Z" fill="#18181b"/><ellipse cx="100" cy="65" rx="11" ry="15" fill="#fff"/><ellipse cx="126" cy="65" rx="11" ry="15" fill="#fff"/><path d="M98 92 Q115 102 132 92" stroke="#fff" stroke-width="5" fill="none"/>');
+const redpenSVG = svg("#09090b", '<ellipse cx="100" cy="95" rx="42" ry="36" fill="#f3a69b"/><path d="M52 88 L56 50 L100 32 L144 50 L148 90 L125 75 L100 85 L75 75 Z" fill="#ef0000"/><ellipse cx="88" cy="88" rx="6" ry="14" fill="#fff"/><ellipse cx="116" cy="88" rx="6" ry="14" fill="#fff"/>');
+const danyaSVG = svg("#fff", '<ellipse cx="100" cy="90" rx="32" ry="26" fill="#ffe4e6" stroke="#18181b" stroke-width="2"/><path d="M66 64 L64 30 L94 46 Z M134 64 L136 30 L106 46 Z" fill="#27272a"/><rect x="64" y="116" width="72" height="58" rx="10" fill="#849685" stroke="#18181b" stroke-width="2"/>');
+const denchikSVG = svg("#fff", '<path d="M100 28 C105 72 128 95 172 100 C128 105 105 128 100 172 C95 128 72 105 28 100 C72 95 95 72 100 28 Z" fill="#3b82f6"/>');
+const kryzhSVG = svg("#fff", '<rect x="52" y="52" width="96" height="96" rx="12" fill="#2dd4bf" stroke="#09090b" stroke-width="5"/><rect x="82" y="82" width="36" height="36" fill="#0d9488" stroke="#09090b" stroke-width="4"/>');
+const kirieshkiSVG = svg("#fef3c7", '<rect x="40" y="55" width="120" height="95" rx="16" fill="#84cc16"/><rect x="44" y="68" width="112" height="26" rx="12" fill="#dc2626"/><text x="100" y="86" text-anchor="middle" fill="#fff" font-size="14">КИРИЕШКИ</text>');
+const earthSVG = svg("#7dd3fc", '<circle cx="100" cy="112" r="46" fill="#1e3a8a" stroke="#09090b" stroke-width="4"/><circle cx="92" cy="108" r="16" fill="#65a30d"/><path d="M60 80 C65 45 115 45 130 76 Z" fill="#ef4444"/><rect x="60" y="74" width="72" height="12" rx="6" fill="#fff"/>');
+const v1SVG = svg("#7c2d12", '<polygon points="60,80 15,20 45,70" fill="#facc15"/><polygon points="140,80 185,20 155,70" fill="#facc15"/><ellipse cx="82" cy="46" rx="10" ry="26" fill="#f5f5f4"/><ellipse cx="114" cy="46" rx="10" ry="26" fill="#f5f5f4"/><circle cx="98" cy="86" r="30" fill="#f5f5f4"/><circle cx="98" cy="68" r="9" fill="#facc15" stroke="#09090b" stroke-width="2"/>');
+const glinaSVG = svg("#78350f", '<polygon points="72,65 68,20 88,24 86,62" fill="#71717a"/><polygon points="104,62 108,20 128,24 120,65" fill="#71717a"/><rect x="62" y="62" width="72" height="52" rx="12" fill="#71717a"/><circle cx="84" cy="84" r="5" fill="#09090b"/><circle cx="112" cy="84" r="5" fill="#09090b"/>');
+const burmSVG = svg("#e0f2fe", '<circle cx="100" cy="95" r="34" fill="#fde047"/><path d="M66 80 C66 46 134 46 134 80 Z" fill="#1e3a8a"/><rect x="70" y="118" width="60" height="16" rx="8" fill="#1e3a8a"/><circle cx="90" cy="92" r="4" fill="#09090b"/><circle cx="110" cy="92" r="4" fill="#09090b"/>');
+const chessSVG = svg("#fff", '<ellipse cx="100" cy="95" rx="44" ry="30" fill="#84cc16" stroke="#09090b" stroke-width="4"/><circle cx="78" cy="60" r="20" fill="#fff" stroke="#09090b" stroke-width="4"/><circle cx="122" cy="60" r="20" fill="#fff" stroke="#09090b" stroke-width="4"/><circle cx="80" cy="62" r="6" fill="#09090b"/><circle cx="120" cy="62" r="6" fill="#09090b"/>');
+const gooseSVG = svg("#785c52", '<path d="M74 155 L72 78 C72 52 118 52 122 76 L158 88 L120 100 L118 155 Z" fill="#93c5fd"/><rect x="74" y="68" width="44" height="14" fill="#09090b"/><path d="M64 60 C60 28 136 28 132 60 Z" fill="#ef4444"/><rect x="64" y="54" width="68" height="12" rx="6" fill="#fff"/>');
+const pers = new Array(
+  { e: "🎅🎧👑🔥", n: "САНТА DJ AKIM [2027]", s: santaAkimSVG, o: new Array("САНТА DJ AKIM [2027]", "ded_moroz", "DJ AKIM") },
+  { e: "🍋🍏😝✨", n: "кiслiнка [50+]", s: kislinkaSVG, o: new Array("кiслiнка [50+]", "Кириешки", "DJ AKIM") },
+  { e: "🐱❄️✂️🎵", n: "dj kotost [+200]", s: catSVG, o: new Array("dj kotost [+200]", "DJ AKIM", "Кириешки") },
+  { e: "🥛👀🥤", n: "Стакан [300 +]", s: glassSVG, o: new Array("Стакан [300 +]", "Rook", "Chessediblez") },
+  { e: "🥬🎅🎄🎁", n: "ded_moroz", s: cabbageSVG, o: new Array("ded_moroz", "Earth EFilms (Eflims)", "Бурмалдон") },
+  { e: "🎶😎👀", n: "DJ AKIM", s: akimSVG, o: new Array("DJ AKIM", "Rook", "MrDenchik") },
+  { e: "👀😁🧥♟", n: "Rook", s: rookSVG, o: new Array("Rook", "Ред пен", "Даня Танк") },
+  { e: "🌹🖍📌✂", n: "Ред пен", s: redpenSVG, o: new Array("Ред пен", "DJ AKIM", "Dj govnoed (Крыжовник)") },
+  { e: "💟😑😺😸", n: "Даня Танк", s: danyaSVG, o: new Array("Даня Танк", "MrDenchik", "Chessediblez") },
+  { e: "🤖🎇🎨✨", n: "MrDenchik", s: denchikSVG, o: new Array("MrDenchik", "DJ AKIM", "Бурмалдон") },
+  { e: "😶😈🧱🍈", n: "Dj govnoed (Крыжовник)", s: kryzhSVG, o: new Array("Dj govnoed (Крыжовник)", "Глиномес", "Rook") },
+  { e: "🥖🌿👑🥣", n: "Кириешки", s: kirieshkiSVG, o: new Array("Кириешки", "Бурмалдон", "Даня Танк") },
+  { e: "🌍🎅✌️❄️", n: "Earth EFilms (Eflims)", s: earthSVG, o: new Array("Earth EFilms (Eflims)", "DJ AKIM", "v1 twenslop") },
+  { e: "🐰🤖🪽⚡", n: "v1 twenslop", s: v1SVG, o: new Array("v1 twenslop", "Глиномес", "MrDenchik") },
+  { e: "🐰🗿🧱🩶", n: "Глиномес", s: glinaSVG, o: new Array("Глиномес", "v1 twenslop", "Кириешки") },
+  { e: "🐤🧣⛄❄️", n: "Бурмалдон", s: burmSVG, o: new Array("Бурмалдон", "Гусь Твинслоп", "Earth EFilms (Eflims)") },
+  { e: "🐸👀❤️🤍", n: "Chessediblez", s: chessSVG, o: new Array("Chessediblez", "Rook", "Ред пен") },
+  { e: "🪿🕶️👑❄️", n: "Гусь Твинслоп", s: gooseSVG, o: new Array("Гусь Твинслоп", "Бурмалдон", "Dj govnoed (Крыжовник)") }
+);
+ 
+let ac = null, ti = 0, sl = null;
+const pl = new Array(
+  { t: "1/4: Алла Эдуардовна твинслоп", f: "1.mp3", s: 155, y: "sawtooth", n: new Array(146.8, 293.7, 174.6, 349.2, 130.8, 261.6) },
+  { t: "2/4: Прилипание клавиш твинслоп", f: "2.mp3", s: 145, y: "square", n: new Array(880, 1760, 440, 1760, 660, 1320) },
+  { t: "3/4: Оукей твинслоп", f: "3.mp3", s: 185, y: "triangle", n: new Array(587.3, 698.5, 587.3, 880, 784, 523.3) },
+  { t: "4/4: Слонопотам твинслоп", f: "4.mp3", s: 170, y: "sawtooth", n: new Array(65.4, 98, 65.4, 110, 82.4, 55) }
+);
+const aud = document.getElementById("aud");
+ 
+function ctx() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; }
+function stopA() { aud.pause(); if (sl) { clearInterval(sl); sl = null; } }
+function sfx(k) {
+  try {
+    const c = ctx(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    if (k === "c") { o.type = "triangle"; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.08); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.08); o.start(t); o.stop(t + 0.08); }
+    else if (k === "e") { o.type = "sawtooth"; o.frequency.setValueAtTime(130, t); o.frequency.linearRampToValueAtTime(55, t + 0.3); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.3); o.start(t); o.stop(t + 0.3); }
+    else { (new Array(523, 659, 784, 1046)).forEach((f, i) => { const x = c.createOscillator(), y = c.createGain(); x.type = "square"; x.frequency.setValueAtTime(f, t + i * 0.06); y.gain.setValueAtTime(0.11, t + i * 0.06); y.gain.exponentialRampToValueAtTime(0.01, t + i * 0.06 + 0.22); x.connect(y); y.connect(c.destination); x.start(t + i * 0.06); x.stop(t + i * 0.06 + 0.22); }); }
+  } catch (e) {}
+}
+ 
+function synth() {
+  stopA(); const c = ctx(), tr = pl[ti];
+  document.getElementById("ttitle").textContent = "🔊 " + tr.t; document.getElementById("pstat").textContent = "Играет встроенный синт"; document.getElementById("bbtn").textContent = "⏸ Пауза";
+  let i = 0;
+  sl = setInterval(() => {
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = tr.y; o.frequency.setValueAtTime(tr.n[i % tr.n.length], t);
+    g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.005, t + 0.13);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.13); i++;
+  }, tr.s);
+}
+function loadT(p) {
+  stopA(); const tr = pl[ti]; document.getElementById("ttitle").textContent = "🔊 " + tr.t; aud.src = tr.f;
+  if (p) aud.play().then(() => { document.getElementById("pstat").textContent = "MP3: " + tr.f; document.getElementById("bbtn").textContent = "⏸ Пауза"; }).catch(synth);
+  else document.getElementById("bbtn").textContent = "▶ MP3";
+}
+function togT() { if (sl || !aud.paused) { stopA(); document.getElementById("bbtn").textContent = "▶ MP3"; } else loadT(true); }
+function nextT() { ti = (ti + 1) % pl.length; loadT(true); }
+function prevT() { ti = (ti - 1 + pl.length) % pl.length; loadT(true); }
+aud.onended = nextT;
+function tab(id) {
+  sfx("c");
+  document.querySelectorAll(".sec").forEach(x => x.classList.remove("active"));
+  document.getElementById("t-" + id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+  const b = document.getElementById("n-" + id); if (b) b.classList.add("active");
+  if (id === "quiz" && qs.length === 0) initQ();
+  if (id === "gilla") rGilla();
+  if (id === "od" && odNotes.length === 0) rOd();
+}
+ 
+let qs = new Array(), qi = 0, sc = 0, ok = true;
+const shf = a => a.slice().sort(() => Math.random() - 0.5);
+function initQ() { qs = shf(pers); qi = 0; sc = 0; document.getElementById("sc").textContent = "0 / " + qs.length; showQ(); }
+function showQ() {
+  ok = true; document.getElementById("qscr").style.display = "block"; document.getElementById("rscr").style.display = "none";
+  const q = qs[qi]; document.getElementById("emj").textContent = q.e;
+  const box = document.getElementById("opts"); box.innerHTML = "";
+  shf(q.o).forEach(v => { const b = document.createElement("button"); b.className = "opt"; b.textContent = v; b.onclick = () => chkQ(v); box.appendChild(b); });
+}
+function chkQ(v) {
+  const q = qs[qi];
+  if (v === q.n) {
+    sfx("w"); boom(innerWidth / 2, innerHeight / 2); if (ok) sc++; document.getElementById("sc").textContent = sc + " / " + qs.length;
+    document.getElementById("qscr").style.display = "none"; document.getElementById("rscr").style.display = "block";
+    document.getElementById("wname").textContent = "ВЕРНО! ЭТО " + q.n;
+    document.getElementById("ava").innerHTML = q.s;
+    const nb = document.getElementById("nxt"); nb.textContent = qi + 1 < qs.length ? "Дальше ➔" : "Итоги 🏆"; nb.onclick = nxtQ;
+  } else {
+    sfx("e"); ok = false; const bx = document.getElementById("qbox"); bx.classList.remove("shake"); void bx.offsetWidth; bx.classList.add("shake");
+  }
+}
+function nxtQ() {
+  sfx("c"); qi++;
+  if (qi < qs.length) showQ();
+  else {
+    document.getElementById("qscr").style.display = "none"; document.getElementById("rscr").style.display = "block";
+    document.getElementById("ava").innerHTML = "🏆"; document.getElementById("wname").textContent = "ФИНАЛ 2027! СЧЕТ: " + sc + " ИЗ " + qs.length;
+    const nb = document.getElementById("nxt"); nb.textContent = "Снова ↻"; nb.onclick = initQ;
+  }
+}
+ 
+let fv = 0, ft = 25, fm = 1, fh = 4, fe = 0, fhot = false;
+function scurve(m, h, b) { sfx("c"); fm = m; fh = h; document.querySelectorAll(".chip").forEach(x => x.classList.remove("active")); b.classList.add("active"); }
+function ufac() {
+  document.getElementById("fv").textContent = fv.toLocaleString("ru-RU");
+  document.getElementById("fe").textContent = fe;
+  const te = document.getElementById("ft"); te.textContent = Math.round(ft) + "°C"; te.style.color = ft >= 80 ? "#ef4444" : "#facc15";
+  document.getElementById("hf").style.width = Math.min(100, ft) + "%";
+}
+function rkey() {
+  if (fhot) { sfx("e"); document.getElementById("flog").textContent = "🔥 ПЕРЕГРЕВ! Жми Кулер!"; return; }
+  sfx("c"); fv += 250 * fm; ft = Math.min(100, ft + fh);
+  if (fv >= (fe + 1) * 5000) { fe++; sfx("w"); boom(innerWidth / 2, innerHeight / 2); }
+  if (ft >= 100) { fhot = true; sfx("e"); document.getElementById("flog").textContent = "💥 ВИДЮХА СГОРЕЛА (100°C)!"; }
+  else document.getElementById("flog").textContent = "⚡ +" + (250 * fm) + " просмотров!";
+  ufac();
+}
+function cgpu() { sfx("w"); ft = Math.max(25, ft - 30); fhot = false; document.getElementById("flog").textContent = "❄️ Охлаждено!"; ufac(); }
+setInterval(() => { if (!fhot && ft > 25) { ft = Math.max(25, ft - 2); ufac(); } }, 1000);
+const odc = document.getElementById("odcan"), odx = odc.getContext("2d");
+let odNotes = new Array(), odScore = 0, odCombo = 0, odCharge = 0, odTick = 0, odAuto = false;
+const odLanes = new Array("A", "S", "D", "F");
+const odColors = new Array("#38bdf8", "#f43f5e", "#facc15", "#4ade80");
+ 
+function rOd() { odNotes = new Array(); odScore = 0; odCombo = 0; odCharge = 0; odTick = 0; }
+function hitLane(idx) {
+  let hit = false;
+  for (let i = 0; i < odNotes.length; i++) {
+    const n = odNotes[i];
+    if (n.l === idx && !n.h && Math.abs(n.y - 285) < 42) {
+      n.h = true; hit = true; odCombo++;
+      odScore += 100 * Math.max(1, Math.floor(odCombo / 5));
+      odCharge = Math.min(100, odCharge + 10);
+      sfx("c"); break;
+    }
+  }
+  if (!hit) { odCombo = 0; sfx("e"); }
+}
+function blastOd() {
+  if (odCharge < 100) return;
+  odCharge = 0; odScore += 2027; sfx("w"); boom(innerWidth / 2, innerHeight / 2);
+  odNotes.forEach(n => n.h = true);
+}
+odc.addEventListener("pointerdown", e => {
+  const r = odc.getBoundingClientRect(), mx = (e.clientX - r.left) * (760 / r.width);
+  const idx = Math.floor((mx - 140) / 120);
+  if (idx >= 0 && idx < 4) hitLane(idx);
+});
+ 
+const gc = document.getElementById("gcan"), gx = gc.getContext("2d");
+let gp = { x: 70, y: 260, vx: 0, vy: 0, r: 15, g: false }, gm = { x: 700, y: 285, s: 1.3 }, gb = new Array(), gw = false, gl = false;
+const gpl = new Array({ x: 0, y: 305, w: 760, h: 35 }, { x: 140, y: 225, w: 160, h: 14 }, { x: 360, y: 165, w: 170, h: 14 }, { x: 560, y: 225, w: 160, h: 14 });
+const ks = {};
+ 
+window.addEventListener("keydown", e => {
+  ks[e.code] = true;
+  if (document.getElementById("t-gilla").classList.contains("active") && (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp")) {
+    e.preventDefault(); if (gp.g) { gp.vy = jp; gp.g = false; sfx("c"); }
+  }
+  if (document.getElementById("t-fac").classList.contains("active") && e.code === "Space") { e.preventDefault(); rkey(); }
+  if (document.getElementById("t-od").classList.contains("active")) {
+    if (e.code === "KeyA") hitLane(0);
+    if (e.code === "KeyS") hitLane(1);
+    if (e.code === "KeyD") hitLane(2);
+    if (e.code === "KeyF") hitLane(3);
+    if (e.code === "Space") { e.preventDefault(); blastOd(); }
+  }
+});
+window.addEventListener("keyup", e => ks[e.code] = false);
+function rGilla() { gp = { x: 70, y: 260, vx: 0, vy: 0, r: 15, g: false }; gm = { x: 700, y: 285, s: 1.3 }; gb = new Array({ x: 220, y: 200, r: false }, { x: 445, y: 140, r: false }, { x: 640, y: 200, r: false }); gw = false; gl = false; }
+gc.addEventListener("pointerdown", e => { const r = gc.getBoundingClientRect(), mx = (e.clientX - r.left) * (760 / r.width); gp.vx = (mx > gp.x ? 1 : -1) * 7.5; gp.vy = jp; gp.g = false; sfx("c"); });
+let adm = false, lc = 0, god = false, jp = -12.5;
+function lClick() { lc++; boom(120, 40); if (lc >= 5) { adm = true; sfx("w"); tab("admin"); lc = 0; } else tab("home"); }
+function admAsk() { if (adm) { tab("admin"); return; } const p = prompt("Пароль Админки:"); if (p === "4710") { adm = true; sfx("w"); tab("admin"); } else if (p !== null) { sfx("e"); alert("Неверный пароль!"); } }
+function alog(m) { sfx("w"); document.getElementById("alog").textContent = "✅ " + m; }
+ 
+const cmds = new Array(
+  { t: "1. 👁️ Найти всех 18 персов", f: () => { const g = document.getElementById("agal"); g.innerHTML = ""; pers.forEach(x => { g.innerHTML += `<div class="gcard" style="padding:8px;"><div class="ava" style="width:70px;height:70px;">${x.s}</div><div>${x.e}</div><div style="font-size:11px;color:#38bdf8;">${x.n}</div></div>`; }); alog("Открыты все 18 твинслоперов!"); } },
+  { t: "2. 🦍 Вернуть GILLA", f: () => { document.getElementById("n-gilla").style.display = "inline-block"; document.getElementById("cgilla").style.display = "flex"; alog("GILLA возвращена в меню!"); } },
+  { t: "3. ⚡ Авто-победа (18/18)", f: () => { sc = pers.length; document.getElementById("sc").textContent = sc + "/" + sc; tab("quiz"); document.getElementById("qscr").style.display = "none"; document.getElementById("rscr").style.display = "block"; document.getElementById("ava").innerHTML = "👑"; document.getElementById("wname").textContent = "ПОБЕДА 2027! " + sc + "/" + sc; alog("Авто-победа!"); } },
+  { t: "4. 📈 +1 000 000 просмотров", f: () => { fv += 1000000; ufac(); alog("+1 000 000 просмотров!"); } },
+  { t: "5. ❄️ GPU 0°C", f: () => { ft = 0; fhot = false; ufac(); alog("GPU заморожена до 0°C!"); } },
+  { t: "6. 🛡️ Бессмертие в GILLA", f: () => { god = !god; alog(god ? "Бессмертие ВКЛ!" : "Бессмертие ВЫКЛ!"); } },
+  { t: "7. 🚀 Супер-прыжок GILLA", f: () => { jp = -18; alog("Супер-прыжок активирован!"); } },
+  { t: "8. 🔔 Взорвать 3 колокола", f: () => { gb.forEach(b => b.r = true); gw = true; alog("Все 3 колокола нажаты!"); } },
+  { t: "9. 🎛️ Авто-Бот в Overdrive", f: () => { odAuto = !odAuto; alog(odAuto ? "Бот-диджей ВКЛЮЧЁН!" : "Бот ВЫКЛ."); } },
+  { t: "10. 🔥 +202 700 очков Overdrive", f: () => { odScore += 202700; odCharge = 100; alog("+202 700 очков и 100% Overdrive!"); } },
+  { t: "11. 🌨️ Буран 300%", f: () => { sCnt = 260; sSpd = 3.8; initS(); alog("Мега-буран включён!"); } },
+  { t: "12. 🌈 Радужный неон", f: () => { document.body.classList.toggle("rainbow"); alog("Радуга переключена!"); } },
+  { t: "13. 🙃 Переворот экрана", f: () => { document.body.classList.toggle("flipped"); alog("Экран перевёрнут!"); } },
+  { t: "14. 📟 Режим Матрицы", f: () => { document.body.classList.toggle("matrix"); alog("Матрица переключена!"); } },
+  { t: "15. 💎 Взлом счёта 2027", f: () => { sc = 2027; document.getElementById("sc").textContent = "2027 / 18"; alog("Счёт 2027!"); } },
+  { t: "16. 🎄 Jingle Bells Синт", f: () => { stopA(); const c = ctx(), j = new Array(659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659); let i = 0; sl = setInterval(() => { const f = j[i % j.length]; if (f > 0) { const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.15); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.15); } i++; }, 180); alog("Jingle Bells играет!"); } },
+  { t: "17. 🔊 808 BassBoost", f: () => { const c = ctx(), o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(55, c.currentTime); g.gain.setValueAtTime(0.4, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 1); alog("808 Бас!"); } },
+  { t: "18. 🎆 Мега-Салют 2027", f: () => { for (let i = 0; i < 6; i++) setTimeout(() => boom(Math.random() * innerWidth, Math.random() * innerHeight * 0.6), i * 250); alog("Запущен залп из 6 салютов!"); } },
+  { t: "19. 🐌 Замедлить Слушателя", f: () => { gm.s = 0.4; alog("Слушатель замедлен!"); } },
+  { t: "20. 📐 Сетка разработчика", f: () => { document.body.classList.toggle("devgrid"); alog("Сетка переключена!"); } },
+  { t: "21. 🧹 Очистить галерею", f: () => { document.getElementById("agal").innerHTML = ""; alog("Галерея очищена!"); } },
+  { t: "22. 🔄 Полный сброс 2027", f: () => location.reload() }
+);
+const ag = document.getElementById("agrid");
+cmds.forEach(c => { const b = document.createElement("button"); b.className = "btn btn-r"; b.textContent = c.t; b.onclick = c.f; ag.appendChild(b); });
+const scv = document.getElementById("fxCanvas"), sctx = scv.getContext("2d");
+let sCnt = 75, sSpd = 1.2, flk = new Array(), parts = new Array();
+ 
+function boom(x, y) {
+  const cols = new Array("#facc15", "#f43f5e", "#38bdf8", "#4ade80", "#e879f9");
+  for (let i = 0; i < 36; i++) {
+    const a = (Math.PI * 2 * i) / 36, sp = Math.random() * 4 + 2;
+    parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 45, c: cols[i % cols.length] });
+  }
+}
+ 
+function initS() {
+  scv.width = innerWidth; scv.height = innerHeight; flk = new Array();
+  for (let i = 0; i < sCnt; i++) flk.push({ x: Math.random() * scv.width, y: Math.random() * scv.height, r: Math.random() * 3 + 1.5, d: Math.random() + 0.5 });
+}
+window.addEventListener("resize", initS);
+ 
+function loop() {
+  sctx.clearRect(0, 0, scv.width, scv.height);
+  sctx.fillStyle = "rgba(255,255,255,0.8)";
+  flk.forEach(f => { sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill(); f.y += f.d * sSpd; if (f.y > scv.height) { f.y = -5; f.x = Math.random() * scv.width; } });
+ 
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life--;
+    sctx.fillStyle = p.c; sctx.beginPath(); sctx.arc(p.x, p.y, 3, 0, Math.PI * 2); sctx.fill();
+    if (p.life <= 0) parts.splice(i, 1);
+  }
+ 
+  if (document.getElementById("t-od").classList.contains("active")) {
+    odTick++;
+    if (odTick % 26 === 0) odNotes.push({ l: Math.floor(Math.random() * 4), y: -20, h: false });
+    odx.fillStyle = "#07090f"; odx.fillRect(0, 0, 760, 340);
+    for (let i = 0; i < 4; i++) {
+      const lx = 140 + i * 120;
+      odx.fillStyle = "rgba(30,41,59,0.6)"; odx.fillRect(lx, 0, 100, 340);
+      odx.strokeStyle = odColors[i]; odx.lineWidth = 3; odx.strokeRect(lx + 5, 265, 90, 42);
+      odx.fillStyle = "#fff"; odx.font = "18px Arial Black"; odx.textAlign = "center";
+      odx.fillText(odLanes[i], lx + 50, 293);
+    }
+    odNotes.forEach(n => {
+      if (n.h) return;
+      n.y += 4.6;
+      if (odAuto && Math.abs(n.y - 285) < 10) hitLane(n.l);
+      if (n.y > 345) { n.h = true; odCombo = 0; }
+      odx.fillStyle = odColors[n.l];
+      odx.fillRect(150 + n.l * 120, n.y - 14, 80, 28);
+    });
+    document.getElementById("odhud").textContent = "Очки: " + odScore + " | Комбо: " + odCombo + "x | Overdrive: " + odCharge + "%";
+  }
+ 
+  if (document.getElementById("t-gilla").classList.contains("active")) {
+    gx.fillStyle = "#07090f"; gx.fillRect(0, 0, 760, 340); gx.fillStyle = "#1e293b"; gpl.forEach(p => gx.fillRect(p.x, p.y, p.w, p.h));
+    if (!gw && !gl) {
+      if (ks["KeyA"] || ks["ArrowLeft"]) gp.vx = -5.5; else if (ks["KeyD"] || ks["ArrowRight"]) gp.vx = 5.5; else gp.vx *= 0.82;
+      gp.vy += 0.52; gp.x += gp.vx; gp.y += gp.vy; gp.g = false;
+      if (gp.x < gp.r) gp.x = gp.r; if (gp.x > 760 - gp.r) gp.x = 760 - gp.r;
+      gpl.forEach(p => { if (gp.x > p.x && gp.x < p.x + p.w && gp.y + gp.r >= p.y && gp.y + gp.r <= p.y + p.h + 14 && gp.vy >= 0) { gp.y = p.y - gp.r; gp.vy = 0; gp.g = true; } });
+      let c = 0; gb.forEach(b => { if (!b.r && Math.hypot(gp.x - b.x, gp.y - b.y) < 35) { b.r = true; sfx("w"); } if (b.r) c++; });
+      document.getElementById("ghud").textContent = "🔔 " + c + " / 3";
+      if (c === 3) { gw = true; sfx("w"); boom(innerWidth / 2, innerHeight / 2); }
+      gm.x += gp.x > gm.x ? gm.s : -gm.s;
+      if (!god && Math.hypot(gp.x - gm.x, gp.y - gm.y) < 28) { gl = true; sfx("e"); }
+    }
+    gb.forEach(b => { gx.fillStyle = b.r ? "#22c55e" : "#facc15"; gx.beginPath(); gx.arc(b.x, b.y, 12, 0, Math.PI * 2); gx.fill(); });
+    gx.fillStyle = god ? "#facc15" : "#a855f7"; gx.beginPath(); gx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2); gx.fill();
+    gx.fillStyle = "#09090b"; gx.fillRect(gm.x - 14, gm.y - 34, 28, 56); gx.fillStyle = "#ef4444"; gx.fillRect(gm.x - 8, gm.y - 24, 5, 5); gx.fillRect(gm.x + 3, gm.y - 24, 5, 5);
+    if (gw || gl) { gx.fillStyle = "rgba(0,0,0,0.75)"; gx.fillRect(0, 0, 760, 340); gx.fillStyle = gw ? "#4ade80" : "#ef4444"; gx.font = "24px Arial Black"; gx.textAlign = "center"; gx.fillText(gw ? "🏆 ПОБЕДА В GILLA!" : "💀 СЛУШАТЕЛЬ ПОЙМАЛ!", 380, 175); }
+  }
+  requestAnimationFrame(loop);
+}
+ 
+initS();
+initQ();
+rGilla();
+loop();
+</script>
+</body>
+</html>
